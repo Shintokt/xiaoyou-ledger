@@ -1,5 +1,7 @@
 # 小柚记账 🍊
 
+**在线使用：[https://shintokt.github.io/xiaoyou-ledger/](https://shintokt.github.io/xiaoyou-ledger/)**（手机浏览器打开后可「添加到主屏幕」）
+
 参考「柚子记账」小程序的记账体验做的**手机端记账 PWA**：纯静态网页，可"添加到主屏幕"像 App 一样使用，**无广告、免登录、数据只保存在本机**。
 
 | 明细 | 记一笔 | 统计（图表） | 统计（日历） |
