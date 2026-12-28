@@ -1,0 +1,10 @@
+{
+  "name": "xiaoyou-ledger",
+  "version": "1.1.0",
+  "private": true,
+  "description": "小柚记账 — 参考柚子记账体验的纯前端手机记账 PWA，数据只存本机",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/store.test.js"
+  }
+}
