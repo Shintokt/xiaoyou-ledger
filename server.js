@@ -43,7 +43,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('小柚记账已启动：');
+  console.log('狸小财已启动：');
   console.log('  电脑访问   http://localhost:' + PORT);
   const nets = os.networkInterfaces();
   Object.keys(nets).forEach((name) => {

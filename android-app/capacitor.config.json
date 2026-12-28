@@ -1,0 +1,11 @@
+{
+  "appId": "com.shintokt.lixiaocai",
+  "appName": "狸小财",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

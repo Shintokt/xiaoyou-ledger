@@ -1,5 +1,5 @@
 /*
- * 小柚记账 — 数据层
+ * 狸小财 — 数据层
  * 所有数据保存在浏览器 localStorage 中，金额统一以「分」为单位的整数存储。
  * 不依赖任何第三方库；同时兼容 Node 环境以便做单元测试。
  */
@@ -663,7 +663,7 @@
       try { data = JSON.parse(data); } catch (e) { throw new Error('文件不是有效的 JSON'); }
     }
     if (!data || typeof data !== 'object' || !Array.isArray(data.records) || !Array.isArray(data.ledgers)) {
-      throw new Error('这不是小柚记账的备份文件');
+      throw new Error('这不是狸小财的备份文件');
     }
     const n = normalizeLoaded(data);
     return {
@@ -681,7 +681,7 @@
       try { data = JSON.parse(data); } catch (e) { throw new Error('文件不是有效的 JSON'); }
     }
     if (!data || typeof data !== 'object' || !Array.isArray(data.records) || !Array.isArray(data.ledgers)) {
-      throw new Error('这不是小柚记账的备份文件');
+      throw new Error('这不是狸小财的备份文件');
     }
     if (mode === 'replace') {
       const s = normalizeLoaded(data);

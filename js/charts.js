@@ -1,5 +1,5 @@
 /*
- * 小柚记账 — 轻量图表（SVG 环形图 + CSS 柱状图），无第三方依赖
+ * 狸小财 — 轻量图表（SVG 环形图 + CSS 柱状图），无第三方依赖
  */
 (function (global) {
   'use strict';

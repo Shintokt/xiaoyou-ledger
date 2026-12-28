@@ -1,5 +1,5 @@
 /*
- * 小柚记账 — 界面与交互
+ * 狸小财 — 界面与交互
  * 纯原生 JS，无构建、无依赖。所有数据读写都通过 LedgerStore。
  */
 (function () {
@@ -7,7 +7,7 @@
 
   const Store = window.LedgerStore;
   const Charts = window.Charts;
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
   const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -222,7 +222,7 @@
     st.categories.forEach(function (c) { catMap[c.id] = c; });
     if (!recs.length) {
       if (q) return '<div class="empty"><div class="empty-ico">🔍</div><p>没有找到匹配「' + esc(q) + '」的账单</p></div>';
-      return '<div class="empty"><div class="empty-ico">🍊</div><p>' + monthLabel(month) + '还没有记账</p><button class="btn primary" data-action="open-record">记一笔</button></div>';
+      return '<div class="empty"><img class="empty-logo" src="./icons/icon-192.png" alt="狸小财"><p>' + monthLabel(month) + '还没有记账</p><button class="btn primary" data-action="open-record">记一笔</button></div>';
     }
     const groups = [];
     let cur = null;
@@ -499,8 +499,8 @@
       '<header class="topbar"><h1 class="page-title">我的</h1></header>' +
       '<section class="profile-card">' +
         '<div class="profile-top">' +
-          '<span class="app-logo">🍊</span>' +
-          '<div><div class="profile-name">小柚记账</div><div class="profile-sub">已使用 ' + overall.usedDays + ' 天 · 记账 ' + overall.bookkeepingDays + ' 天 · ' + overall.count + ' 笔</div></div>' +
+          '<img class="app-logo" src="./icons/icon-192.png" alt="狸小财">' +
+          '<div><div class="profile-name">狸小财</div><div class="profile-sub">已使用 ' + overall.usedDays + ' 天 · 记账 ' + overall.bookkeepingDays + ' 天 · ' + overall.count + ' 笔</div></div>' +
         '</div>' +
         '<div class="profile-stats">' +
           '<div><span>累计支出</span><b>¥' + fmt(overall.totalExpenseCents) + '</b></div>' +
@@ -527,7 +527,7 @@
         '<div class="menu-title">其他</div>' +
         '<div class="menu-card">' +
           menuItem('sheet', 'install', '📱', '安装到手机桌面', '像 App 一样使用') +
-          menuItem('sheet', 'about', 'ℹ️', '关于小柚记账', 'v' + APP_VERSION) +
+          menuItem('sheet', 'about', 'ℹ️', '关于狸小财', 'v' + APP_VERSION) +
         '</div>' +
       '</div>' +
       '<p class="foot-note">所有数据仅保存在这台设备的浏览器里，不会上传到任何服务器。建议定期导出 JSON 备份。</p>';
@@ -1123,15 +1123,15 @@
       '<div class="install-steps">' +
         '<div><b>安卓（Chrome / Edge）</b><p>点浏览器右上角菜单「⋮」→「添加到主屏幕」或「安装应用」。</p></div>' +
         '<div><b>iPhone（Safari）</b><p>点底部中间的分享按钮 →「添加到主屏幕」→「添加」。</p></div>' +
-        '<div><b>电脑（Chrome / Edge）</b><p>点地址栏右侧的安装图标，或浏览器菜单 →「安装小柚记账」。</p></div>' +
+        '<div><b>电脑（Chrome / Edge）</b><p>点地址栏右侧的安装图标，或浏览器菜单 →「安装狸小财」。</p></div>' +
       '</div>' +
       '<p class="hint center">安装后从桌面图标打开，全屏无地址栏，断网也能记账。</p>';
   }
 
   function sheetAbout() {
     return '<div class="sheet-handle"></div>' +
-      '<div class="about-head"><span class="app-logo big">🍊</span><div><div class="about-name">小柚记账</div><div class="about-ver">版本 v' + APP_VERSION + ' · 单机版</div></div></div>' +
-      '<p class="about-text">一款简洁、无广告、无需登录的手机记账应用，参考「柚子记账」的记账体验而做。支持多账本、自定义分类、预算提醒、统计图表、回收站、JSON 备份与 CSV 导出。</p>' +
+      '<div class="about-head"><img class="app-logo big" src="./icons/icon-192.png" alt="狸小财"><div><div class="about-name">狸小财</div><div class="about-ver">版本 v' + APP_VERSION + ' · 单机版</div></div></div>' +
+      '<p class="about-text">一款简洁、无广告、无需登录的手机记账应用，参考「柚子记账」的记账体验而做。招财猫图标寓意「招财进宝、管好小财」。支持多账本、自定义分类、预算提醒、统计图表、日历账单、回收站、JSON 备份与 CSV 导出。</p>' +
       '<p class="about-text">所有数据只保存在你当前设备的浏览器本地存储中，不会上传到任何服务器；清除浏览器数据前请先导出备份。</p>' +
       '<button class="btn ghost block" data-action="sheet-close">知道了</button>';
   }
@@ -1142,7 +1142,42 @@
     const p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
     return '' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
   }
-  function downloadFile(name, content, mime) {
+  function isNativeApp() {
+    return !!(window.__nativePlugins || (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()));
+  }
+
+  // 保存导出文件：浏览器走 Blob 下载；安卓 App（Capacitor）走 Filesystem + 系统分享面板
+  async function saveFile(name, content, mime) {
+    if (isNativeApp()) {
+      try {
+        const plugins = window.__nativePlugins || {};
+        const FS = plugins.Filesystem;
+        const Share = plugins.Share;
+        if (!FS) throw new Error('文件服务不可用');
+        const bytes = new TextEncoder().encode(content);
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        const data = btoa(bin);
+        const dot = name.lastIndexOf('.');
+        const ext = dot >= 0 ? name.slice(dot) : '';
+        const safeName = 'lixiaocai-' + Date.now() + ext;
+        await FS.writeFile({ path: safeName, data: data, directory: 'CACHE', encoding: 'base64', recursive: true });
+        const uriRes = await FS.getUri({ path: safeName, directory: 'CACHE' });
+        const uri = uriRes && uriRes.uri ? uriRes.uri : uriRes;
+        if (Share && uri) {
+          await Share.share({ title: name, url: uri, dialogTitle: '保存或发送备份文件' });
+        }
+        return true;
+      } catch (err) {
+        const msg = (err && err.message) || '';
+        if (/cancel/i.test(msg)) return true; // 用户取消分享不算失败
+        toast('导出失败：' + (msg || '请重试'));
+        return false;
+      }
+    }
     try {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -1542,7 +1577,7 @@
 
         // 备份与导出
         case 'export-json': {
-          if (downloadFile('小柚记账备份-' + stamp() + '.json', Store.exportJSON(), 'application/json')) {
+          if (await saveFile('狸小财备份-' + stamp() + '.json', Store.exportJSON(), 'application/json')) {
             closeSheet();
             toast('已导出 JSON 备份');
           }
@@ -1550,7 +1585,7 @@
         }
         case 'export-csv': {
           const ledger = currentLedger();
-          if (downloadFile('小柚记账-' + ledger.name + '-' + stamp() + '.csv', Store.exportCSV(ledger.id), 'text/csv;charset=utf-8')) {
+          if (await saveFile('狸小财-' + ledger.name + '-' + stamp() + '.csv', Store.exportCSV(ledger.id), 'text/csv;charset=utf-8')) {
             closeSheet();
             toast('已导出 CSV 明细');
           }
@@ -1700,7 +1735,7 @@
   // ---------- 启动 ----------
   function init() {
     renderAll();
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    if (!isNativeApp() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () { /* 离线缓存不可用时忽略 */ });
       });
